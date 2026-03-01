@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat App</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div id="login-screen">
+        <h1>💬 Chat App</h1>
+        <p>Enter your username to join</p>
+        <input type="text" id="username-input" placeholder="Username..." maxlength="20" />
+        <details id="server-details">
+            <summary>⚙️ Server address</summary>
+            <input type="text" id="server-input" placeholder="wss://xxxx.trycloudflare.com" />
+            <span id="server-hint">Leave blank to connect automatically</span>
+        </details>
+        <button id="join-btn">Join Chat</button>
+    </div>
+    <div id="chat-screen">
+        <div id="chat-header">
+            <div id="chat-header-left">
+                <div id="status-dot"></div>
+                <span id="room-label">#general</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px;">
+                <button id="audio-settings-btn" title="Audio settings">🎛️</button>
+                <button id="mute-btn" title="Mute/Unmute" style="display:none;">🎤</button>
+                <button id="voice-btn">🎙️ Join Voice</button>
+                <span id="user-label"></span>
+            </div>
+        </div>
+        <div id="voice-bar">
+            🎙️ In call: <span id="voice-participants"></span>
+        </div>
+        <div id="chat-body">
+            <div id="rooms-sidebar">
+                <div id="rooms-sidebar-title">📋 ROOMS</div>
+                <ul id="rooms-list"></ul>
+                <button id="new-room-btn">+ New Room</button>
+            </div>
+            <div id="messages"></div>
+            <div id="users-panel">
+                <div id="users-panel-title">🟢 Online</div>
+                <ul id="users-list"></ul>
+            </div>
+        </div>
+        <div id="typing-bar"></div>
+        <div id="input-area">
+            <input type="file" id="file-input" style="display:none" />
+            <button id="file-btn" title="Send file">📎</button>
+            <input type="text" id="msg-input" placeholder="Type a message..." maxlength="500" />
+            <button id="send-btn">Send</button>
+        </div>
+    </div>
+
+    <div id="audio-container" style="display:none;"></div>
+
+    <div id="newroom-modal-overlay">
+        <div id="newroom-modal">
+            <div id="newroom-modal-header">
+                <span>📋 Create Room</span>
+                <button id="newroom-modal-close">✕</button>
+            </div>
+            <input type="text" id="newroom-input" placeholder="Room name..." maxlength="30" />
+            <button id="newroom-create-btn">Create</button>
+        </div>
+    </div>
+    <div id="audio-modal-overlay">
+        <div id="audio-modal">
+            <div id="audio-modal-header">
+                <span>🎛️ Audio Settings</span>
+                <button id="audio-modal-close">✕</button>
+            </div>
+            <label>Microphone</label>
+            <select id="mic-select"></select>
+            <label>Microphone Volume</label>
+            <div id="volume-row">
+                <input type="range" id="mic-volume" min="0" max="200" value="100" />
+                <span id="mic-volume-label">100%</span>
+            </div>
+            <label>Speaker / Output</label>
+            <select id="speaker-select"></select>
+            <span id="speaker-hint">Output selection requires Chrome</span>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>

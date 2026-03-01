@@ -1,0 +1,12 @@
+# Maven build output
+target/
+
+# Compiled Java (eski)
+*.class
+
+# IntelliJ IDEA
+.idea/
+*.iml
+
+# Maven wrapper (opsiyonel)
+.mvn/timing.properties

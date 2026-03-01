@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat Server — Admin Panel</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="admin.css">
+</head>
+
+<body>
+
+    
+    <div class="header">
+        <div class="logo">
+            <div class="logo-icon">⚙️</div>
+            <div class="logo-text">
+                <h1>Server Admin Panel</h1>
+                <p>Chat App — Server Configuration</p>
+            </div>
+        </div>
+        <div class="status-pill">
+            <div class="status-dot" id="server-status-dot"></div>
+            <span id="server-status-text">Checking...</span>
+        </div>
+    </div>
+
+    
+    <div class="card">
+        <div class="card-header">
+            <span class="icon">🔗</span>
+            <h2>Public Server URL</h2>
+            <span class="badge">Primary</span>
+        </div>
+
+        <div class="field">
+            <label>WebSocket / HTTPS URL</label>
+            <div class="field-row">
+                <input type="text" id="server-url-input"
+                    placeholder="wss://xxxx.trycloudflare.com  or  https://yourdomain.com" />
+                <button class="btn btn-success" id="save-url-btn" onclick="saveUrl()">
+                    💾 Save
+                </button>
+            </div>
+            <div class="field-hint">
+                💡 Clients use this URL to connect. Paste your Cloudflare Tunnel or custom domain here.
+            </div>
+        </div>
+
+        <div class="field">
+            <label>Protocol</label>
+            <select id="protocol-select">
+                <option value="auto">Auto-detect (recommended)</option>
+                <option value="wss">WSS — Secure WebSocket (HTTPS/Tunnel)</option>
+                <option value="ws">WS — Local / Plain HTTP</option>
+            </select>
+            <div class="field-hint">
+                ⚡ Cloudflare Tunnel always uses <strong>wss://</strong>. Local dev uses <strong>ws://</strong>.
+            </div>
+        </div>
+
+        <hr>
+
+        <div class="section-label">Current Saved Config</div>
+        <div class="info-grid">
+            <div class="info-item">
+                <div class="label">Active URL</div>
+                <div class="value mono" id="display-url">—</div>
+            </div>
+            <div class="info-item">
+                <div class="label">Protocol Mode</div>
+                <div class="value" id="display-protocol">—</div>
+            </div>
+            <div class="info-item">
+                <div class="label">Last Updated</div>
+                <div class="value" id="display-updated">—</div>
+            </div>
+            <div class="info-item">
+                <div class="label">Server Port</div>
+                <div class="value" id="display-port">—</div>
+            </div>
+        </div>
+    </div>
+
+    
+    <div class="card">
+        <div class="card-header">
+            <span class="icon">🖥️</span>
+            <h2>Server Info</h2>
+        </div>
+
+        <div class="info-grid" style="margin-bottom: 20px;">
+            <div class="info-item">
+                <div class="label">Local Address</div>
+                <div class="value mono" id="info-local">—</div>
+            </div>
+            <div class="info-item">
+                <div class="label">Max Rooms</div>
+                <div class="value" id="info-maxrooms">—</div>
+            </div>
+            <div class="info-item">
+                <div class="label">Active Rooms</div>
+                <div class="value" id="info-rooms">—</div>
+            </div>
+            <div class="info-item">
+                <div class="label">Connected Users</div>
+                <div class="value" id="info-users">—</div>
+            </div>
+        </div>
+
+        <div class="btn-group">
+            <button class="btn btn-primary" onclick="refreshInfo()">🔄 Refresh</button>
+            <a class="btn btn-ghost" href="/" target="_blank">🚀 Open Chat</a>
+        </div>
+    </div>
+
+    
+    <div class="card">
+        <div class="card-header">
+            <span class="icon">⚡</span>
+            <h2>Quick Actions</h2>
+        </div>
+
+        <div class="quick-links">
+            <a class="quick-link" href="/" target="_blank">💬 Open Chat App</a>
+            <a class="quick-link" href="/admin/config" target="_blank">📄 View Config JSON</a>
+            <button class="quick-link" onclick="copyShareLink()">📋 Copy Share Link</button>
+            <button class="quick-link btn-danger" onclick="clearConfig()"
+                style="border-color:var(--danger);color:var(--danger);">🗑️ Clear Saved URL</button>
+        </div>
+    </div>
+
+    
+    <div class="card">
+        <div class="card-header">
+            <span class="icon">📋</span>
+            <h2>Activity Log</h2>
+        </div>
+        <div id="log-box">
+            <div class="log-line log-info">Panel loaded. Ready.</div>
+        </div>
+    </div>
+
+    <div id="toast-container"></div>
+
+    <script>
+        function toast(msg, type = 'info') {
+            const c = document.getElementById('toast-container');
+            const t = document.createElement('div');
+            t.className = `toast ${type}`;
+            t.textContent = msg;
+            c.appendChild(t);
+            setTimeout(() => t.remove(), 2800);
+        }
+
+        function log(msg, type = 'info') {
+            const box = document.getElementById('log-box');
+            const line = document.createElement('div');
+            const time = new Date().toLocaleTimeString();
+            line.className = `log-line log-${type}`;
+            line.textContent = `[${time}] ${msg}`;
+            box.appendChild(line);
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function setStatus(online) {
+            const dot = document.getElementById('server-status-dot');
+            const text = document.getElementById('server-status-text');
+            dot.className = 'status-dot ' + (online ? 'online' : 'offline');
+            text.textContent = online ? 'Server Online' : 'Server Offline';
+        }
+        async function loadConfig() {
+            try {
+                const res = await fetch('/admin/config');
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const cfg = await res.json();
+                applyConfig(cfg);
+                setStatus(true);
+                log('Config loaded from server.', 'ok');
+            } catch (e) {
+                setStatus(false);
+                log('Could not reach server: ' + e.message, 'err');
+            }
+        }
+
+        function applyConfig(cfg) {
+            document.getElementById('server-url-input').value = cfg.serverUrl || '';
+            markValueStyle();
+            document.getElementById('protocol-select').value = cfg.protocol || 'auto';
+
+            document.getElementById('display-url').textContent = cfg.serverUrl || '(not set)';
+            document.getElementById('display-protocol').textContent = cfg.protocol || 'auto';
+            document.getElementById('display-updated').textContent = cfg.updatedAt || '—';
+            document.getElementById('display-port').textContent = (cfg.port ? ':' + cfg.port : '—');
+
+            document.getElementById('info-local').textContent = `localhost:${cfg.port || 8080}`;
+            document.getElementById('info-maxrooms').textContent = cfg.maxRooms ?? '—';
+            document.getElementById('info-rooms').textContent = cfg.activeRooms ?? '—';
+            document.getElementById('info-users').textContent = cfg.connectedUsers ?? '—';
+        }
+        async function saveUrl() {
+            const raw = document.getElementById('server-url-input').value.trim();
+            const protocol = document.getElementById('protocol-select').value;
+
+            if (!raw) { toast('Please enter a URL first.', 'error'); return; }
+
+            const btn = document.getElementById('save-url-btn');
+            btn.disabled = true;
+            btn.textContent = '⏳ Saving...';
+
+            try {
+                const res = await fetch('/admin/config', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ serverUrl: raw, protocol })
+                });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const cfg = await res.json();
+                applyConfig(cfg);
+                toast('✅ Config saved!', 'success');
+                log(`URL saved: ${raw}`, 'ok');
+                markValueStyle();
+            } catch (e) {
+                toast('❌ Save failed: ' + e.message, 'error');
+                log('Save failed: ' + e.message, 'err');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '💾 Save';
+            }
+        }
+        async function clearConfig() {
+            if (!confirm('Clear the saved server URL?')) return;
+            try {
+                await fetch('/admin/config', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ serverUrl: '', protocol: 'auto' })
+                });
+                document.getElementById('server-url-input').value = '';
+                document.getElementById('display-url').textContent = '(not set)';
+                toast('Config cleared.', 'info');
+                log('Saved URL cleared.', 'info');
+                markValueStyle();
+            } catch (e) {
+                toast('Error: ' + e.message, 'error');
+            }
+        }
+        async function refreshInfo() {
+            log('Refreshing server info...', 'info');
+            await loadConfig();
+        }
+        function copyShareLink() {
+            const url = document.getElementById('server-url-input').value.trim();
+            const link = url ? url.replace(/^wss?:\/\//, 'https://') : window.location.origin;
+            navigator.clipboard.writeText(link).then(() => {
+                toast('📋 Link copied to clipboard!', 'success');
+                log('Share link copied: ' + link, 'ok');
+            });
+        }
+        function markValueStyle() {
+            const inp = document.getElementById('server-url-input');
+            inp.classList.toggle('has-value', inp.value.trim().length > 0);
+        }
+
+        document.getElementById('server-url-input').addEventListener('input', markValueStyle);
+        document.getElementById('server-url-input').addEventListener('keydown', e => {
+            if (e.key === 'Enter') saveUrl();
+        });
+        loadConfig();
+        setInterval(loadConfig, 30000);
+    </script>
+</body>
+
+</html>
